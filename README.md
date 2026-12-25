@@ -9,11 +9,12 @@ Accessible React primitives for lists and forms people move through and act on, 
 | [`@tungv/react-form`](packages/react-form) | Form primitives on native constraint validation: fields, labels, controls, messages, auto-submit, masked input. | react-slot, react-reducer-context, react-reserve-layout |
 | [`@tungv/next-interactive-form`](packages/next-interactive-form) | A form whose action runs in a transition: field and form errors, pending state, focus restore, redirect and refresh. | react-slot, react-reducer-context, react-reserve-layout, `next` (peer) |
 | [`@tungv/next-navigation-form`](packages/next-navigation-form) | GET forms for search and filters that navigate with the Next.js router. | react-slot, react-reserve-layout, `next` (peer) |
+| [`@tungv/ui-sdk-grid-list`](packages/ui-sdk-grid-list) | The grid list built on [UI SDK](https://ui-sdk.dev): the same rows and keys, plus keyboard ranges, select all, sorting, form reset, focus recovery and agents. | `@ui-sdk/core` and `@ui-sdk/react` (peers) |
 | [`@tungv/react-reserve-layout`](packages/react-reserve-layout) | Swap content (a button's "Save" and "Saving…") without layout shift. | none |
 | [`@tungv/react-reducer-context`](packages/react-reducer-context) | One reducer behind separate state and dispatch contexts, and scoped editor drafts. | none |
 | [`@tungv/react-slot`](packages/react-slot) | `asChild`/`render` prop merging and ref composition. | none |
 
-`react-` packages need only React; `next-` packages also need the Next.js App Router. Install the one you use; its dependencies come with it. React 19 is a peer dependency of each. The packages
+`react-` packages need only React; `next-` packages also need the Next.js App Router, and `ui-sdk-` packages need UI SDK. Install the one you use; its dependencies come with it. React 19 is a peer dependency of each. The packages
 with styles ship one stylesheet each (`@tungv/<name>/styles.css`). The rules sit in the `components` cascade
 layer inside `:where()`, so they work with or without Tailwind, and your own classes always win.
 
