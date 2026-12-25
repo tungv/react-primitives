@@ -16,6 +16,7 @@ const PACKAGES = [
   "react-form",
   "next-interactive-form",
   "next-navigation-form",
+  "ui-sdk-grid-list",
 ];
 
 for (const [index, dir] of PACKAGES.entries()) {
