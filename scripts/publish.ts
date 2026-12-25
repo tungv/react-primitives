@@ -13,6 +13,7 @@ const ORDER = [
   "react-form",
   "next-interactive-form",
   "next-navigation-form",
+  "ui-sdk-grid-list",
 ];
 const dryRun = process.argv.includes("--dry-run");
 const root = join(import.meta.dir, "..");

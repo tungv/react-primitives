@@ -1,0 +1,60 @@
+{
+  "name": "@tungv/ui-sdk-grid-list",
+  "version": "0.1.0",
+  "description": "Accessible grid list built on UI SDK: one tab stop, arrow-key rows and controls, ranges, select all, sorting, form values, and a hover highlight that glides between rows.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tungv/react-primitives.git",
+    "directory": "packages/ui-sdk-grid-list"
+  },
+  "keywords": [
+    "react",
+    "ui-sdk",
+    "grid",
+    "aria",
+    "accessibility",
+    "keyboard",
+    "selection",
+    "rsc"
+  ],
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "files": [
+    "dist",
+    "!dist/.tsbuildinfo",
+    "src",
+    "!src/**/*.test.ts",
+    "!src/**/*.test.tsx",
+    "README.md",
+    "LICENSE"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./primitive": {
+      "types": "./dist/grid-list.d.ts",
+      "default": "./dist/grid-list.js"
+    },
+    "./styles.css": "./dist/styles.css",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "tsc -b tsconfig.build.json && cp src/styles.css dist/styles.css",
+    "prepack": "bun run build"
+  },
+  "peerDependencies": {
+    "@ui-sdk/core": "^0.1.0-beta.26",
+    "@ui-sdk/react": "^0.1.0-beta.26",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@ui-sdk/core": "0.1.0-beta.26",
+    "@ui-sdk/react": "0.1.0-beta.26"
+  }
+}

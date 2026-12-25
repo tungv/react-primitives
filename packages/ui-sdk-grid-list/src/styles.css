@@ -1,0 +1,255 @@
+/*
+ * @tungv/ui-sdk-grid-list styles. Import once, after your own reset or Tailwind:
+ *
+ *   @import "@tungv/ui-sdk-grid-list/styles.css";
+ *
+ * Every rule sits in the `components` cascade layer and inside `:where()`, so a class or a Tailwind
+ * utility on a part always wins, whichever order the two are declared in.
+ *
+ * Custom properties, set on the grid or any ancestor:
+ *   --gl-accent            selected tint, highlight, checked box (default: currentColor)
+ *   --gl-ring              a focused row's ring (default: #1a56db)
+ *   --gl-radius            the highlight's corners (default: 0)
+ *   --gl-highlight-speed   how long the highlight travels (default: 220ms)
+ *   --gl-highlight-ease    how it travels (default: overshoots by about 4%)
+ */
+@layer components {
+  :where([data-slot="grid-list-scroll"]) {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  /*
+   * Columns and gaps are the caller's. Row groups and rows take them through subgrid, so every row's
+   * cells line up.
+   *
+   * `clip` keeps the highlight's overshoot from growing a scrollbar in the wrapper, which would move the
+   * row under the pointer. `isolate` keeps the highlight's `z-index: -1` above the page's background.
+   */
+  :where([data-slot="grid-list-content"]) {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    overflow: clip;
+    outline: none;
+    anchor-scope: --grid-list-row;
+  }
+
+  :where(
+    [data-slot="grid-list-header"],
+    [data-slot="grid-list-body"],
+    [data-slot="grid-list-footer"],
+    [data-slot="grid-list-row"],
+    [data-slot="grid-list-header-row"],
+    [data-slot="grid-list-footer-row"]
+  ) {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+  }
+
+  :where([data-slot="grid-list-row"], [data-slot="grid-list-header-row"], [data-slot="grid-list-footer-row"]) {
+    position: relative;
+    isolation: isolate;
+    align-items: center;
+  }
+
+  :where([data-slot="grid-list-row"][hidden]) {
+    display: none;
+  }
+
+  /* A row whose control has opened a popup is lifted over the rows after it. */
+  :where([data-slot="grid-list-row"]:has([aria-expanded="true"])) {
+    z-index: 1;
+  }
+
+  :where([data-slot="grid-list-row"][aria-selected="true"]) {
+    background-color: color-mix(in oklab, var(--gl-accent, currentColor) 10%, transparent);
+  }
+
+  :where([data-slot="grid-list-row"][data-disabled]) {
+    opacity: 0.5;
+  }
+
+  /* Drawn over the row's content, so a cell's background can't hide where focus is. */
+  :where([data-slot="grid-list-row"], [data-slot="grid-list-header-row"], [data-slot="grid-list-footer-row"]):where(
+      :focus-visible
+    ) {
+    outline: none;
+  }
+
+  :where(
+      [data-slot="grid-list-row"]:focus-visible,
+      [data-slot="grid-list-header-row"]:focus-visible,
+      [data-slot="grid-list-footer-row"]:focus-visible
+    )::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border: 2px solid var(--gl-ring, #1a56db);
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  :where([data-slot="grid-list-row-header"]) {
+    text-align: start;
+  }
+
+  :where([data-slot="grid-list-sort"]) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25em;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  :where([data-slot="grid-list-sort"])::after {
+    content: "";
+    width: 0.5em;
+    height: 0.5em;
+    background-color: currentColor;
+    clip-path: polygon(50% 15%, 100% 85%, 0 85%);
+    opacity: 0;
+  }
+
+  :where([aria-sort] [data-slot="grid-list-sort"])::after {
+    opacity: 1;
+  }
+
+  :where([aria-sort="descending"] [data-slot="grid-list-sort"])::after {
+    rotate: 180deg;
+  }
+
+  /* ----------------------------------------------------------------------------------------------- */
+
+  :where([data-slot="grid-list-check"], [data-slot="grid-list-select-all"]) {
+    display: inline-grid;
+    flex: none;
+    place-content: center;
+    box-sizing: border-box;
+    width: 1rem;
+    height: 1rem;
+    padding: 0;
+    border: 1px solid color-mix(in oklab, currentColor 60%, transparent);
+    border-radius: 0;
+    background-color: Canvas;
+    color: CanvasText;
+    /* Shift and a press selects rows, not the text between them. */
+    user-select: none;
+  }
+
+  :where([data-slot="grid-list-check"], [data-slot="grid-list-select-all"]):where(
+      [aria-checked="true"],
+      [aria-checked="mixed"]
+    ) {
+    border-color: var(--gl-accent, CanvasText);
+    background-color: var(--gl-accent, CanvasText);
+    color: Canvas;
+  }
+
+  :where([data-slot="grid-list-check"], [data-slot="grid-list-select-all"]):where(:empty)::before {
+    content: "";
+    width: 0.625rem;
+    height: 0.625rem;
+  }
+
+  :where([data-slot="grid-list-check"], [data-slot="grid-list-select-all"]):where([aria-checked="true"])::before {
+    background-color: currentColor;
+    clip-path: polygon(14% 44%, 0 60%, 40% 100%, 100% 20%, 84% 6%, 38% 68%);
+  }
+
+  :where([data-slot="grid-list-check"], [data-slot="grid-list-select-all"]):where([aria-checked="mixed"])::before {
+    background-color: currentColor;
+    clip-path: inset(40% 0);
+  }
+
+  /* ----------------------------------------------------------------------------------------------- */
+
+  /*
+   * The highlight measures nothing: the highlighted row carries the anchor's name, and CSS keeps the
+   * fill on it through scrolling and reflow. The fallbacks collapse it while no row has the name.
+   *
+   * It moves with `top` and `height` rather than `top` and `bottom`: between rows of different heights,
+   * two overshooting edges would stretch it on the way.
+   */
+  :where([data-slot="grid-list-row"][data-highlighted]) {
+    anchor-name: --grid-list-row;
+  }
+
+  :where([data-slot="grid-list-highlight"]) {
+    position: absolute;
+    z-index: -1;
+    position-anchor: --grid-list-row;
+    top: anchor(top, 0px);
+    left: anchor(left, 0px);
+    width: anchor-size(width, 0px);
+    height: anchor-size(height, 0px);
+    border-radius: var(--gl-radius, 0);
+    background-color: color-mix(in oklab, var(--gl-accent, currentColor) 7%, transparent);
+    pointer-events: none;
+    opacity: 0;
+    transition:
+      top var(--gl-highlight-speed, 220ms) var(--gl-highlight-ease, cubic-bezier(0.16, 1.36, 0.36, 1)),
+      height var(--gl-highlight-speed, 220ms) cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 120ms linear;
+  }
+
+  /* It fades in once the move is nearly over, so it appears on the row rather than flying to it. */
+  :where([data-slot="grid-list-highlight"][data-visible]) {
+    opacity: 1;
+    transition-delay: 0s, 0s, 60ms;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :where([data-slot="grid-list-highlight"]) {
+      transition: opacity 120ms linear;
+    }
+
+    :where([data-slot="grid-list-highlight"][data-visible]) {
+      transition-delay: 0s;
+    }
+  }
+
+  /* Where the highlight can't be drawn, or the grid has none, rows light up on their own. */
+  @media (hover: hover) {
+    :where([data-slot="grid-list-content"]:not(:has(> [data-slot="grid-list-highlight"])) [data-slot="grid-list-row"]:hover) {
+      background-color: color-mix(in oklab, var(--gl-accent, currentColor) 7%, transparent);
+    }
+  }
+
+  @supports not (anchor-name: --a) {
+    :where([data-slot="grid-list-highlight"]) {
+      display: none;
+    }
+
+    @media (hover: hover) {
+      :where([data-slot="grid-list-row"]:hover) {
+        background-color: color-mix(in oklab, var(--gl-accent, currentColor) 7%, transparent);
+      }
+    }
+  }
+
+  /* Forced colors would turn the fill opaque, and print would leave an empty box. */
+  @media (forced-colors: active), print {
+    :where([data-slot="grid-list-highlight"]) {
+      display: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    :where([data-slot="grid-list-row"][aria-selected="true"]) {
+      outline: 1px solid Highlight;
+      outline-offset: -1px;
+    }
+
+    :where([data-slot="grid-list-check"], [data-slot="grid-list-select-all"])::before {
+      forced-color-adjust: none;
+      background-color: CanvasText;
+    }
+  }
+}
