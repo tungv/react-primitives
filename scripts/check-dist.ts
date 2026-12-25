@@ -18,6 +18,7 @@ const PACKAGES: Record<string, string[]> = {
   "react-form": ["form", "auto-submit", "masked-input"],
   "next-interactive-form": ["interactive-form"],
   "next-navigation-form": ["navigation-form"],
+  "ui-sdk-grid-list": ["parts"],
 };
 
 /**
